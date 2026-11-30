@@ -1,0 +1,57 @@
+﻿<UserControl xmlns:SmartFile="clr-namespace:SmartFile"  x:Class="SmartFile.Views.Preset"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:SmartFile.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+	<Grid>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="59*"/>
+			<RowDefinition Height="193*"/>
+			<RowDefinition Height="43*"/>
+			<RowDefinition Height="90*"/>
+			<RowDefinition Height="65*"/>
+		</Grid.RowDefinitions>
+		<Label x:Name="ViewNameLabel" Content="프리셋" Margin="30,13,0,0" Foreground="White" FontWeight="Bold" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Top" Height="42" Width="114"/>
+
+
+		<!-- Border에는 파선을 그리는게 없어서 StrokeDashArray 속성이 있는 Rectangle을 사용 -->
+		<Grid  Grid.Row="1" >
+			<Rectangle Stroke="#CC808080" StrokeThickness="1" RadiusX="15" RadiusY="15" Margin="30,0,30,0" StrokeDashArray="4 2" AllowDrop="True"/>
+			<StackPanel Width="250" HorizontalAlignment="Center" VerticalAlignment="Center">
+				<SmartFile:SvgIcon SvgPath="Resources\Icons\icon_fPlus.svg" Width="35" Height="35" Style="{DynamicResource SvgIconStyle}" Margin="0,0,0,10"/>
+				<Label HorizontalAlignment="Center" Margin="0,2,0,2" Foreground="#FFD4D4D4" FontWeight="Bold" Content="파일을 이곳에 끌어다 놓으세요" Background="{x:Null}"/>
+				<Label HorizontalAlignment="Center" Foreground="#FF8A8A8A" FontSize="9">또는 파일 탐색기로 불러오기</Label>
+				<Button Style="{DynamicResource SimpleDarkBtnStyle}" Height="28" Width="89" HorizontalContentAlignment="Center" Content="파일 선택" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF272424" Margin="0,10,0,0" IsManipulationEnabled="True"/>
+			</StackPanel>
+
+		</Grid>
+		<Label Content="불러온 파일" HorizontalAlignment="Left" Grid.Row="2" VerticalAlignment="Center" Foreground="White" FontWeight="Bold" Margin="25,0,0,0" FontSize="16" Height="29" Width="99"/>
+
+		<Grid  Grid.Row="3" >
+			<Rectangle Stroke="#CC808080" StrokeThickness="1" RadiusX="15" RadiusY="15" Margin="30,0,30,0" StrokeDashArray="4 2"/>
+			<Grid Margin="30,0,30,0">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="43*"/>
+					<RowDefinition Height="47*"/>
+				</Grid.RowDefinitions>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="35*"/>
+					<ColumnDefinition Width="311*"/>
+					<ColumnDefinition Width="24*"/>
+				</Grid.ColumnDefinitions>
+				<SmartFile:SvgIcon Grid.Column="0" SvgPath="Resources\Icons\icon_File.svg" Width="34" Height="34" Style="{DynamicResource SvgIconStyle}" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				<Label Grid.Column="1" Grid.Row="0" Content="파일 이름 (PlaceHolder)" Foreground="White" FontWeight="Bold" Margin="5,0,0,0" VerticalAlignment="Bottom" FontFamily="Malgun Gothic" />
+				<Label Grid.Column="1" Grid.Row="1" Content="파일 크기 (Placeholder)" Foreground="#FF6D6D6D" Margin="5,0,0,0" VerticalAlignment="Top" FontSize="16"/>
+				<Button Style="{DynamicResource SimpleDarkBtnStyle}" Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="25" Height="25">
+					<SmartFile:SvgIcon SvgPath="Resources\Icons\icon_X.svg" Width="10" Height="10" Style="{DynamicResource SvgIconStyle}"/>
+				</Button>
+			</Grid>
+		</Grid>
+		
+		<Button Grid.Row="4" Width="100" Height="40" HorizontalAlignment="Right" Margin="0,0,30,0" Style="{DynamicResource SimpleDarkBtnStyle}" Background="White" Content="시작" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Noto Sans KR" FontWeight="Bold" FontSize="16"  />
+
+	</Grid>
+</UserControl>

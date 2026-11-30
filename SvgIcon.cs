@@ -36,13 +36,11 @@ namespace SmartFile
 			typeof(SvgIcon),
 			new PropertyMetadata(null)
 		);
-
 		public string SvgPath
 		{
 			get => (string)GetValue(SvgPathProperty);
 			set => SetValue(SvgPathProperty, value);
 		}
-
 
 	}
 }
