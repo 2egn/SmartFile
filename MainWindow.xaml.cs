@@ -3,27 +3,57 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Timers;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Shell;
+using SmartFile.Views;
 
 namespace SmartFile
 {
 	/// <summary>
 	/// MainWindow.xaml에 대한 상호 작용 논리
 	/// </summary>
+	
 	public partial class MainWindow : Window
 	{
+		private enum ContentType
+		{
+			Home, Convert, Compress, Preset, Result, Unknown
+		}
+		ContentType ContentState = ContentType.Unknown;
+
+		private Views.Home homeView;
+		private Views.Convert convertView;
+		private Views.Compress compressView;
+		private Views.Preset presetView;
+		private Views.Result resultView;
+		internal FileController FC;
+		
 		public MainWindow()
 		{
 			InitializeComponent();
+			homeView.FileProcessRequest += HomeView_FileProcessRequest;
+			homeView.ReadFileRequest += HomeView_ReadFileRequest;
+		}
+
+		private IReadOnlyList<FileItem> HomeView_ReadFileRequest()
+		{
+			return FC.Files;
+		}
+
+		private void HomeView_FileProcessRequest(object sender, List<FileItem> e)
+		{
+			FC.AppendFile(e);
+			Console.WriteLine(e);
 		}
 
 		private void CloseBtn_Click(object sender, RoutedEventArgs e)
@@ -66,17 +96,85 @@ namespace SmartFile
 			//todo: 설정 버튼 클릭 시 동작 구현
 		}
 
-		private void HomeButton_Click(object sender, RoutedEventArgs e)
+		private void titleLabel_Initialized(object sender, EventArgs e)
 		{
-			//todo: 홈 버튼 클릭 시 동작 구현
+			//https://learn.microsoft.com/ko-kr/dotnet/desktop/wpf/graphics-multimedia/how-to-animate-a-property-by-using-an-animationclock
+			//이거 참고해서 RadialGradientBrush의 TranslateTransform.X를 애니메이션으로 움직이게 구현
+			//TranslateTransform의 DepenedencyProperty 접근되는 자동완성 찾는다고 시간 좀 씀
+			DoubleAnimation gradientAnimation = new DoubleAnimation
+			{
+				From = 0,
+				To = 1210,
+				Duration = TimeSpan.FromSeconds(20),
+				RepeatBehavior = RepeatBehavior.Forever
+			};
+
+			AnimationClock grClock = gradientAnimation.CreateClock(); 
+			((TranslateTransform)((titleLabel.Foreground as RadialGradientBrush).Transform)).ApplyAnimationClock(TranslateTransform.XProperty, grClock);
 		}
 
-		private void MainWindowBtns_MouseEnter(object sender, MouseEventArgs e)
+		private void MainFrame_Initialized(object sender, EventArgs e)
 		{
-			if (sender is Button button)
+			homeView = new Views.Home();
+			convertView = new Views.Convert();
+			compressView = new Views.Compress();
+			presetView = new Views.Preset();
+			resultView = new Views.Result();
+			FC = new FileController();
+			MenuChange(ContentType.Home);
+		}
+
+		private void MenuChange(ContentType contentType)
+		{
+			if (ContentState == contentType) return;
+			ContentState = contentType;
+
+			switch (ContentState)
 			{
-				
+				case ContentType.Home:
+					MainContent.Content = homeView;
+					break;
+				case ContentType.Convert:
+					MainContent.Content = convertView;
+					break;
+				case ContentType.Compress:
+					MainContent.Content = compressView;
+					break;
+				case ContentType.Preset:
+					MainContent.Content = presetView;
+					break;
+				case ContentType.Result:
+					MainContent.Content = resultView;
+					break;
 			}
+			// 버튼 인터렉션 : 색상 다시 그리기
+			int i = 0; 
+			foreach (Button btn in SideBtnPanel.Children.OfType<Button>().ToList())
+			{
+				btn.IsEnabled = (int)ContentState != i++;
+				btn.Background = btn.IsEnabled ? new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)) : new SolidColorBrush(Color.FromArgb(40, 150, 150, 150));
+				(btn.Content as StackPanel).Children.OfType<SvgIcon>().First().Foreground = btn.IsEnabled ? new SolidColorBrush(Colors.Gray) : new SolidColorBrush(Colors.White);
+			}
+		}
+		private void HomeButton_Click(object sender, RoutedEventArgs e)
+		{
+			MenuChange(ContentType.Home);
+		}
+		private void ConvertButton_Click(object sender, RoutedEventArgs e)
+		{
+			MenuChange(ContentType.Convert);
+		}
+		private void CompressButton_Click(object sender, RoutedEventArgs e)
+		{
+			MenuChange(ContentType.Compress);
+		}
+		private void PresetButton_Click(object sender, RoutedEventArgs e)
+		{
+			MenuChange(ContentType.Preset);
+		}
+		private void ResultButton_Click(object sender, RoutedEventArgs e)
+		{
+			MenuChange(ContentType.Result);
 		}
 	}
 }

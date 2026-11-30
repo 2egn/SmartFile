@@ -5,13 +5,13 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SmartFile"
         mc:Ignorable="d" 
-		Height="450" Width="800"
-		MinWidth="800" MinHeight="450" 
+		Width="800" Height="500" 
+		MinWidth="800" MinHeight="500" 
 		Padding="10"
 		ScrollViewer.VerticalScrollBarVisibility="Disabled" 
 		HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" 
 		HorizontalAlignment="Center" VerticalAlignment="Center"
-		StateChanged="Window_StateChanged" Background="#FF151414"
+		StateChanged="Window_StateChanged" Background="#FF151414" Initialized="MainFrame_Initialized"
 		>
 
 	<!--########################################################################################################################-->
@@ -32,97 +32,92 @@
 			UseAeroCaptionButtons="False"
 			CornerRadius="15"
 			NonClientFrameEdges="Right"
-			
 			/>
 	</WindowChrome.WindowChrome>
 	<!--########################################################################################################################-->
-	<!-- 메인 레이아웃 + 컨트롤 공용 UI 디자인 설정-->
 	<Grid x:Name="MainGrid">
-		<Grid.Resources>
-			<Style TargetType="local:SvgIcon">
-				<Setter Property="Width" Value="15"/>
-				<Setter Property="Height" Value="15"/>
-				<Setter Property="Foreground" Value="Gray"/>
-			</Style>
-			<Style TargetType="Button">
-				<Setter Property="Background" Value="Transparent"/>
-				<Setter Property="BorderBrush" Value="Transparent"/>
-				<Setter Property="BorderThickness" Value="0"/>
-				<EventSetter Event="MouseEnter" Handler="MainWindowBtns_MouseEnter" />
-				<Setter Property="Template">
-					<Setter.Value>
-						<ControlTemplate TargetType="Button">
-							<Border x:Name="ButtonBorder"
-									Background="{TemplateBinding Background}"
-									CornerRadius="5">
-								<ContentPresenter
-									HorizontalAlignment="Center"
-									VerticalAlignment="Center"/>
-							</Border>
-							<ControlTemplate.Triggers>
-								<Trigger Property="IsMouseOver" Value="True">
-									<Setter TargetName="ButtonBorder"
-											Property="Background"
-											Value="#444444"/>
-								</Trigger>
-
-								<Trigger Property="IsPressed" Value="True">
-									<Setter TargetName="ButtonBorder"
-											Property="Background"
-											Value="#555555"/>	
-								</Trigger>
-							</ControlTemplate.Triggers>
-						</ControlTemplate>
-					</Setter.Value>
-				</Setter>
-			</Style>
-			
-		</Grid.Resources>
 		<DockPanel x:Name="dockPanel" LastChildFill="True">
-
 			<!--########################################################################################################################-->
 			<!-- 헤더 -->
 			<DockPanel x:Name="Header" Height="50" DockPanel.Dock="Top" Background="#FF151414" VerticalAlignment="Top" ScrollViewer.VerticalScrollBarVisibility="Disabled">
 
 				<!-- 좌측 상단 프로그램 이름 레이블 -->
-				<StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-					<Label x:Name="titleLabel" Content="SmartFile" FontFamily="Arial Black" FontSize="14" Margin="15,0,0,0" Foreground="White" VerticalAlignment="Center"/>
+				<StackPanel DockPanel.Dock="Left" Orientation="Horizontal" ToolTip="https://github.com/2egn/SmartFile" WindowChrome.IsHitTestVisibleInChrome="True">
+					<Label x:Name="titleLabel" Content="SmartFile" FontFamily="Arial Black" FontSize="14" Margin="15,0,0,0" VerticalAlignment="Center" Background="Transparent" Initialized="titleLabel_Initialized">
+						<Label.Foreground>
+							<RadialGradientBrush MappingMode="RelativeToBoundingBox" SpreadMethod="Reflect" ColorInterpolationMode="SRgbLinearInterpolation" RadiusX="8" Opacity="1">
+								<RadialGradientBrush.Transform>
+									<TranslateTransform X="1210"/>
+								</RadialGradientBrush.Transform>
+								<GradientStop Color="#FF35ECE7" Offset="0"/>
+								<GradientStop Color="#FF3463F7" Offset="1"/>
+								<GradientStop Color="#FF3EF7E2" Offset="0.377"/>
+								<GradientStop Color="#FF0087DA" Offset="0.698"/>
+								<GradientStop Color="#FF00D3FF" Offset="0.545"/>
+								<GradientStop Color="#FFB6A3CE" Offset="0.817"/>
+								<GradientStop Color="White" Offset="0.188"/>
+							</RadialGradientBrush>
+						</Label.Foreground>
+					</Label>
 				</StackPanel>
 
 				<!-- 우측 상단 버튼들 -->
 				<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" FlowDirection="RightToLeft" Margin="0,0,5,0" ScrollViewer.VerticalScrollBarVisibility="Disabled"  WindowChrome.IsHitTestVisibleInChrome="True">
-					<Button x:Name="CloseBtn" Click="CloseBtn_Click" Focusable="False" Height="30" >
-						<local:SvgIcon x:Name="CloseIcon" SvgPath="Resources\Icons\icon_Close.svg" Margin="8,0,8,0"/>
+					<Button x:Name="CloseBtn" Click="CloseBtn_Click" Focusable="False" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}" >
+						<local:SvgIcon x:Name="CloseIcon" SvgPath="Resources\Icons\icon_X.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
-					<Button x:Name="MaximizeBtn" Click="MaximizeBtn_Click" Focusable="False" Height="30">
-						<local:SvgIcon x:Name="MaximizeIcon" SvgPath="Resources\Icons\icon_Maximize.svg" Margin="8,0,8,0"/>
+					<Button x:Name="MaximizeBtn" Click="MaximizeBtn_Click" Focusable="False" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}">
+						<local:SvgIcon x:Name="MaximizeIcon" SvgPath="Resources\Icons\icon_Maximize.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
-					<Button x:Name="MinimizeBtn" Click="MinimizeBtn_Click" Focusable="False" Height="30">
-						<local:SvgIcon x:Name="MinimizeIcon" SvgPath="Resources\Icons\icon_Minimize.svg" Margin="8,0,8,0"/>
+					<Button x:Name="MinimizeBtn" Click="MinimizeBtn_Click" Focusable="False" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}">
+						<local:SvgIcon x:Name="MinimizeIcon" SvgPath="Resources\Icons\icon_Minimize.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
-					<Button x:Name="SettingsBtn" Click="SettingsBtn_Click" Focusable="False" BorderBrush="#00000000" Width="31" Height="30">
-						<local:SvgIcon x:Name="SettingsIcon" SvgPath="Resources\Icons\icon_Settings.svg" Margin="8,0,8,0"/>
+					<Button x:Name="SettingsBtn" Click="SettingsBtn_Click" Focusable="False" BorderBrush="#00000000" Width="31" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}">
+						<local:SvgIcon x:Name="SettingsIcon" SvgPath="Resources\Icons\icon_Settings.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
 
 				</StackPanel>
 			</DockPanel>
 			<!--########################################################################################################################-->
 			<!-- 사이드바 -->
-			<Grid DockPanel.Dock="Left" Width="180" Background="#FF151414" VerticalAlignment="Center" HorizontalAlignment="Center">
-				<StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="20,0,20,0">
-					<Button x:Name="HomeButton" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="HomeButton_Click">
-						<StackPanel Orientation="Horizontal" >
-							<local:SvgIcon SvgPath="Resources\Icons\icon_Home.svg"></local:SvgIcon>
+			<Grid DockPanel.Dock="Left" Width="180" Background="#FF151414" VerticalAlignment="Center">
+				<StackPanel x:Name="SideBtnPanel" Orientation="Vertical" VerticalAlignment="Center" Margin="20,0,20,0">
+					<Button x:Name="HomeBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="HomeButton_Click" Height="40" Style="{StaticResource ResourceKey=SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
+						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
+							<local:SvgIcon SvgPath="Resources\Icons\icon_Home.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
 							<Label Content="홈" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
+						</StackPanel>
+					</Button>
+					<Button x:Name="ConvertBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="ConvertButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
+						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
+							<local:SvgIcon SvgPath="Resources\Icons\icon_Convert.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<Label Content="파일 변환" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
+						</StackPanel>
+					</Button>
+					<Button x:Name="CompressBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="CompressButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
+						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
+							<local:SvgIcon SvgPath="Resources\Icons\icon_Zip.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<Label Content="압축" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
+						</StackPanel>
+					</Button>
+					<Button x:Name="PresetBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="PresetButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
+						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
+							<local:SvgIcon SvgPath="Resources\Icons\icon_Options.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<Label Content="프리셋" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
+						</StackPanel>
+					</Button>
+					<Button x:Name="ResultBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="ResultButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
+						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
+							<local:SvgIcon SvgPath="Resources\Icons\icon_fCheck.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<Label Content="작업 결과" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
 						</StackPanel>
 					</Button>
 				</StackPanel>
 			</Grid>
 			<!--########################################################################################################################-->
 			<!-- 중앙 컨텐츠 영역 -->
-			<Border CornerRadius="10,10,0,0" BorderThickness="1" Background="#FF1E1E1E" BorderBrush="#FF151414"  >
-
-
+			<Border x:Name="border" CornerRadius="10,10,0,0" BorderThickness="1" Background="#FF1E1E1E" BorderBrush="#FF151414">
+				<ContentControl x:Name="MainContent"></ContentControl>
 			</Border>
 			<!--########################################################################################################################-->
 		</DockPanel>
