@@ -1,15 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.IO;
 
-namespace SmartFile
+namespace SmartFile.Controller
 {
 	/// <summary>
 	/// 단일 파일 커스텀 클래스
 	/// </summary>
+	/// <remarks>
+	/// <code><see cref="FilePath"/> = 파일의 절대 경로 </code>
+	/// <code><see cref="FileName"/> = 파일의 이름</code>
+	/// <code><see cref="FileExtension"/> = 파일의 확장자</code>
+	/// <code><see cref="FileSize"/> = 파일의 크기</code>
+	/// </remarks>
 	internal class FileItem
 	{
 		public FileItem(string path)
