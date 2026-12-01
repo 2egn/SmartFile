@@ -3,22 +3,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+			 xmlns:parser="clr-namespace:Humanizer.Bytes;assembly=Humanizer"
+			 xmlns:parserconfig="clr-namespace:Humanizer.Configuration;assembly=Humanizer"
              xmlns:local="clr-namespace:SmartFile.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Initialized="HomeView_Initialized">
 	<Grid>
 		<Grid.RowDefinitions>
-			<RowDefinition Height="66*"/>
-			<RowDefinition Height="186*"/>
-			<RowDefinition Height="55*"/>
-			<RowDefinition Height="78*"/>
-			<RowDefinition Height="65*"/>
+			<RowDefinition Height="75*"/>
+			<RowDefinition Height="212*"/>
+			<RowDefinition Height="89*"/>
+			<RowDefinition Height="74*"/>
 		</Grid.RowDefinitions>
 		<Label x:Name="ViewNameLabel" Content="파일 추가" Margin="30,0,0,0" Foreground="White" FontWeight="Bold" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Center" Height="42" Width="114"/>
 
+		
 
 		<!-- Border에는 파선을 그리는게 없어서 StrokeDashArray 속성이 있는 Rectangle을 사용 -->
-		<Grid  Grid.Row="1" >
+		<Grid x:Name="fileDropContainer" Grid.Row="1">
 			<Rectangle Stroke="#CC808080" StrokeThickness="1" RadiusX="15" RadiusY="15" Margin="30,0,30,0" StrokeDashArray="4 2" AllowDrop="True"/>
 			<StackPanel Width="250" HorizontalAlignment="Center" VerticalAlignment="Center">
 				<SmartFile:SvgIcon SvgPath="Resources\Icons\icon_fPlus.svg" Width="35" Height="35" Style="{DynamicResource SvgIconStyle}" Margin="0,0,0,10"/>
@@ -26,32 +28,45 @@
 				<Label HorizontalAlignment="Center" Foreground="#FF8A8A8A" FontSize="9" Content="또는 파일 탐색기로 불러오기"/>
 				<Button x:Name="FileBtn" Style="{DynamicResource SimpleDarkBtnStyle}" Height="28" Width="89" HorizontalContentAlignment="Center" Content="파일 선택" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF272424" Margin="0,10,0,0" IsManipulationEnabled="True" Click="FileBtn_Click"/>
 			</StackPanel>
-
 		</Grid>
-		<Label Content="불러온 파일" HorizontalAlignment="Left" Grid.Row="2" Foreground="White" Margin="30,15,0,12" FontSize="16" Height="28" Width="98" FontWeight="Bold" FontFamily="Malgun Gothic"/>
 
-		<Grid  Grid.Row="3" Background="#00000000" >
+		<!-- https://share.google/xvgjNindCyox60DtW 를 참고함 -->
+		<Grid x:Name="fileListContainer" Grid.Row="1" >
 			<Rectangle Stroke="#CC808080" StrokeThickness="1" RadiusX="15" RadiusY="15" Margin="30,0,30,0" StrokeDashArray="4 2" Fill="#00000000"/>
-			<Grid x:Name="fileListGrid" Margin="30,0,30,0" Background="#00000000">
-				<Grid.RowDefinitions>
-					<RowDefinition Height="43*"/>
-					<RowDefinition Height="47*"/>
-				</Grid.RowDefinitions>
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="35*"/>
-					<ColumnDefinition Width="311*"/>
-					<ColumnDefinition Width="24*"/>
-				</Grid.ColumnDefinitions>
-				<SmartFile:SvgIcon x:Name="fileIconPH" Grid.Column="0" SvgPath="Resources\Icons\icon_File.svg" Width="34" Height="34" Style="{DynamicResource SvgIconStyle}" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-				<Label x:Name="fileNamePH" Grid.Column="1" Grid.Row="0" Content="파일 이름 (PlaceHolder)" Foreground="White" Margin="5,0,0,0" VerticalAlignment="Bottom"/>
-				<Label x:Name="fileSizePH" Grid.Column="1" Grid.Row="1" Content="파일 크기 (Placeholder)" Foreground="#FF6D6D6D" Margin="5,0,0,0" VerticalAlignment="Top" FontSize="16"/>
-				<Button Style="{DynamicResource SimpleDarkBtnStyle}" Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="25" Height="25">
-					<SmartFile:SvgIcon x:Name="cancelBtnPH" SvgPath="Resources\Icons\icon_X.svg" Width="15" Height="15" Style="{DynamicResource SvgIconStyle}"/>
-				</Button>
-			</Grid>
+			<ScrollViewer x:Name="fileListScrollViewer" Margin="30,0,30,0" HorizontalScrollBarVisibility="Disabled"> <!-- 나중에 스크롤바 좀 얇은 걸로 사용자 지정 컨트롤 만들까 생각중 -->
+				<ItemsControl x:Name="fileListItemsControl" ItemsSource="{Binding FileList}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel Orientation="Vertical" Margin="0 2 0 2"/>
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<Grid>
+								<Grid.RowDefinitions>
+									<RowDefinition Height="25*"/>
+									<RowDefinition Height="25*"/>
+								</Grid.RowDefinitions>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="35*"/>
+									<ColumnDefinition Width="311*"/>
+									<ColumnDefinition Width="24*"/>
+								</Grid.ColumnDefinitions>
+								<!-- FileItem이 이 현재 인스턴스의 dataContext의 속성을 사용 -->
+								<SmartFile:SvgIcon x:Name="fileIcon" Grid.Column="0" SvgPath="Resources\Icons\icon_File.svg" Width="15" Height="15" Style="{DynamicResource SvgIconStyle}" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+								<Label x:Name="fileName" Grid.Column="1" Grid.Row="0" Content="{Binding FileName}" Foreground="White" Margin="5,0,0,0" VerticalAlignment="Bottom"/>
+								<Label x:Name="fileSize" Grid.Column="1" Grid.Row="1" Content="{Binding FileSize, Converter={StaticResource FileSizeConverter}, Mode=OneWay}" Foreground="#FF6D6D6D" Margin="5,0,0,0" VerticalAlignment="Top" FontSize="14" FontWeight="Bold"/>
+								<Button x:Name="DeleteFileBtn" Style="{DynamicResource SimpleDarkBtnStyle}" Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="25" Height="25" Click="Button_Click" >
+									<SmartFile:SvgIcon x:Name="cancelBtn" SvgPath="Resources\Icons\icon_X.svg" Width="15" Height="15" Style="{DynamicResource SvgIconStyle}"/>
+								</Button>
+							</Grid>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</ScrollViewer>
 		</Grid>
 
-		<Button Grid.Row="4" Width="100" Height="40" HorizontalAlignment="Right" Style="{DynamicResource SimpleDarkBtnStyle}" Background="White" Content="시작" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Noto Sans KR" FontWeight="Bold" FontSize="16" Margin="0,0,30,0"  />
+		<Button Grid.Row="3" Width="100" Height="40" HorizontalAlignment="Right" Style="{DynamicResource SimpleDarkBtnStyle}" Background="White" Content="시작" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Noto Sans KR" FontWeight="Bold" FontSize="16" Margin="0,0,30,0"  />
 
 	</Grid>
 </UserControl>
