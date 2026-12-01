@@ -1,21 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Timers;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using System.Windows.Shell;
-using SmartFile.Views;
+using SmartFile.Controller;
 
 namespace SmartFile
 {
@@ -36,18 +26,25 @@ namespace SmartFile
 		private Views.Compress compressView;
 		private Views.Preset presetView;
 		private Views.Result resultView;
-		internal FileController FC;
+		private FileController FC;
 		
 		public MainWindow()
 		{
 			InitializeComponent();
 			homeView.FileProcessRequest += HomeView_FileProcessRequest;
 			homeView.ReadFileRequest += HomeView_ReadFileRequest;
+			homeView.DeleteFileRequest += HomeView_DeleteFileRequest;
 		}
 
+		
 		private IReadOnlyList<FileItem> HomeView_ReadFileRequest()
 		{
 			return FC.Files;
+		}
+		private void HomeView_DeleteFileRequest(object sender, FileItem e)
+		{
+			FC.DeleteFile(e);
+			
 		}
 
 		private void HomeView_FileProcessRequest(object sender, List<FileItem> e)
@@ -132,6 +129,7 @@ namespace SmartFile
 			switch (ContentState)
 			{
 				case ContentType.Home:
+					homeView.updateView();
 					MainContent.Content = homeView;
 					break;
 				case ContentType.Convert:

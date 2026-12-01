@@ -43,7 +43,7 @@
 
 				<!-- 좌측 상단 프로그램 이름 레이블 -->
 				<StackPanel DockPanel.Dock="Left" Orientation="Horizontal" ToolTip="https://github.com/2egn/SmartFile" WindowChrome.IsHitTestVisibleInChrome="True">
-					<Label x:Name="titleLabel" Content="SmartFile" FontFamily="Arial Black" FontSize="14" Margin="15,0,0,0" VerticalAlignment="Center" Background="Transparent" Initialized="titleLabel_Initialized">
+					<Label x:Name="titleLabel" Content="SmartFile" FontFamily="Arial Black" FontSize="14" Margin="15,0,0,0" VerticalAlignment="Center" Initialized="titleLabel_Initialized">
 						<Label.Foreground>
 							<RadialGradientBrush MappingMode="RelativeToBoundingBox" SpreadMethod="Reflect" ColorInterpolationMode="SRgbLinearInterpolation" RadiusX="8" Opacity="1">
 								<RadialGradientBrush.Transform>
