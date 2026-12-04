@@ -229,5 +229,8 @@
   <ItemGroup>
     <Resource Include="Resources\Icons\icon_File.svg" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\Icons\icon_Reset.svg" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

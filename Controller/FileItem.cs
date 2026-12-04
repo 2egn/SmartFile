@@ -6,8 +6,6 @@ namespace SmartFile.Controller
 	/// 단일 파일 커스텀 클래스
 	/// </summary>
 	/// <remarks>
-	/// <code><see cref="FilePath"/> = 파일의 절대 경로 </code>
-	/// <code><see cref="FileName"/> = 파일의 이름</code>
 	/// <code><see cref="FileExtension"/> = 파일의 확장자</code>
 	/// <code><see cref="FileSize"/> = 파일의 크기</code>
 	/// </remarks>
@@ -18,10 +16,21 @@ namespace SmartFile.Controller
 			UpdateFile(path);
 		}
 
+		/// <summary><code><see cref="FilePath"/> = 파일의 절대 경로 </code></summary>
 		public string FilePath { get; private set; }
+		/// <summary><code><see cref="FileName"/> = 파일의 이름</code></summary>
 		public string FileName { get; private set; }
+		/// <summary><code><see cref="FileExtension"/> = 파일의 확장자</code></summary>
 		public string FileExtension { get; private set; }
+		/// <summary><code><see cref="FileSize"/> = 파일의 크기</code></summary>
 		public long FileSize { get; private set; }
+
+		/// <summary>파일을 다시 읽지 않고 현재 메타데이터를 별도 객체로 복사한다.</summary>
+		internal FileItem CreateSnapshot()
+		{
+			// 현재 필드는 문자열과 값 형식뿐이므로 얕은 복사로 독립된 스냅샷이 된다.
+			return (FileItem)MemberwiseClone();
+		}
 
 		public void UpdateFile(string path)
 		{

@@ -64,16 +64,16 @@
 				<!-- 우측 상단 버튼들 -->
 				<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" FlowDirection="RightToLeft" Margin="0,0,5,0" ScrollViewer.VerticalScrollBarVisibility="Disabled"  WindowChrome.IsHitTestVisibleInChrome="True">
 					<Button x:Name="CloseBtn" Click="CloseBtn_Click" Focusable="False" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}" >
-						<local:SvgIcon x:Name="CloseIcon" SvgPath="Resources\Icons\icon_X.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
+						<local:SvgIcon Foreground="White" x:Name="CloseIcon" SvgPath="Resources\Icons\icon_X.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
 					<Button x:Name="MaximizeBtn" Click="MaximizeBtn_Click" Focusable="False" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}">
-						<local:SvgIcon x:Name="MaximizeIcon" SvgPath="Resources\Icons\icon_Maximize.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
+						<local:SvgIcon Foreground="White" x:Name="MaximizeIcon" SvgPath="Resources\Icons\icon_Maximize.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
 					<Button x:Name="MinimizeBtn" Click="MinimizeBtn_Click" Focusable="False" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}">
-						<local:SvgIcon x:Name="MinimizeIcon" SvgPath="Resources\Icons\icon_Minimize.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
+						<local:SvgIcon Foreground="White" x:Name="MinimizeIcon" SvgPath="Resources\Icons\icon_Minimize.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
-					<Button x:Name="SettingsBtn" Click="SettingsBtn_Click" Focusable="False" BorderBrush="#00000000" Width="31" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}">
-						<local:SvgIcon x:Name="SettingsIcon" SvgPath="Resources\Icons\icon_Settings.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
+					<Button x:Name="SettingsBtn" Click="SettingsBtn_Click" Focusable="False" Width="31" Height="30" Style="{DynamicResource SimpleDarkBtnStyle}">
+						<local:SvgIcon Foreground="White" x:Name="SettingsIcon" SvgPath="Resources\Icons\icon_Settings.svg" Margin="8,0,8,0" Style="{DynamicResource SvgIconStyle}"/>
 					</Button>
 
 				</StackPanel>
@@ -82,33 +82,33 @@
 			<!-- 사이드바 -->
 			<Grid DockPanel.Dock="Left" Width="180" Background="#FF151414" VerticalAlignment="Center">
 				<StackPanel x:Name="SideBtnPanel" Orientation="Vertical" VerticalAlignment="Center" Margin="20,0,20,0">
-					<Button x:Name="HomeBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="HomeButton_Click" Height="40" Style="{StaticResource ResourceKey=SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
+					<Button x:Name="HomeBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="HomeButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
 						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
-							<local:SvgIcon SvgPath="Resources\Icons\icon_Home.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<local:SvgIcon Foreground="white" SvgPath="Resources\Icons\icon_Home.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
 							<Label Content="홈" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
 						</StackPanel>
 					</Button>
 					<Button x:Name="ConvertBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="ConvertButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
 						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
-							<local:SvgIcon SvgPath="Resources\Icons\icon_Convert.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<local:SvgIcon Foreground="white" SvgPath="Resources\Icons\icon_Convert.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
 							<Label Content="파일 변환" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
 						</StackPanel>
 					</Button>
 					<Button x:Name="CompressBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="CompressButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
 						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
-							<local:SvgIcon SvgPath="Resources\Icons\icon_Zip.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<local:SvgIcon Foreground="white" SvgPath="Resources\Icons\icon_Zip.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
 							<Label Content="압축" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
 						</StackPanel>
 					</Button>
 					<Button x:Name="PresetBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="PresetButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
 						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
-							<local:SvgIcon SvgPath="Resources\Icons\icon_Options.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<local:SvgIcon Foreground="white" SvgPath="Resources\Icons\icon_Options.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
 							<Label Content="프리셋" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
 						</StackPanel>
 					</Button>
 					<Button x:Name="ResultBtn" ScrollViewer.VerticalScrollBarVisibility="Disabled" Click="ResultButton_Click" Height="40" Style="{DynamicResource SimpleDarkBtnStyle}" HorizontalContentAlignment="Left">
 						<StackPanel Orientation="Horizontal" Margin="10,0,0,0" >
-							<local:SvgIcon SvgPath="Resources\Icons\icon_fCheck.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
+							<local:SvgIcon Foreground="white" SvgPath="Resources\Icons\icon_fCheck.svg" Style="{DynamicResource SvgIconStyle}" Margin="5,0,0,0"/>
 							<Label Content="작업 결과" Foreground="White" FontSize="14" Margin="10,0,0,0" FontWeight="Bold" />
 						</StackPanel>
 					</Button>

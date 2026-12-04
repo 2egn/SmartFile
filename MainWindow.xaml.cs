@@ -32,25 +32,14 @@ namespace SmartFile
 		{
 			InitializeComponent();
 			homeView.FileProcessRequest += HomeView_FileProcessRequest;
-			homeView.ReadFileRequest += HomeView_ReadFileRequest;
-			homeView.DeleteFileRequest += HomeView_DeleteFileRequest;
 		}
 
 		
-		private IReadOnlyList<FileItem> HomeView_ReadFileRequest()
+		private void HomeView_FileProcessRequest(object sender, IReadOnlyList<FileItem> files)
 		{
-			return FC.Files;
-		}
-		private void HomeView_DeleteFileRequest(object sender, FileItem e)
-		{
-			FC.DeleteFile(e);
-			
-		}
-
-		private void HomeView_FileProcessRequest(object sender, List<FileItem> e)
-		{
-			FC.AppendFile(e);
-			Console.WriteLine(e);
+			// 시작 시점의 요청 목록으로 교체한다. 이전 요청의 파일을 누적하지 않는다.
+			FC.ReplaceFiles(files);
+			// 실제 변환/압축 실행은 해당 기능 구현 시 이 목록에 연결한다.
 		}
 
 		private void CloseBtn_Click(object sender, RoutedEventArgs e)

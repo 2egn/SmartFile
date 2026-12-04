@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace SmartFile.Controller
@@ -15,13 +16,32 @@ namespace SmartFile.Controller
 		/// <para>키 : 파일의 <b>절대 경로</b> 문자열</para>
 		/// <para>값 : <see cref="FileItem"/>객체</para> 
 		/// </remarks>
-		private readonly Dictionary<string, FileItem> files = new Dictionary<string, FileItem>();
+		private readonly Dictionary<string, FileItem> files = new Dictionary<string, FileItem>(StringComparer.OrdinalIgnoreCase);
+		public long TotalFileSize => files.Values.Sum(file => file.FileSize); // 총 파일 크기 합계
+		public int TotalFileCount => files.Count; // 총 파일 개수
 
 		/// <summary>
 		/// <see cref="files"/>를 기반으로, 해당 딕셔너리의 스냅샷을 읽기 전용 컬렉션으로 제공하는 프로퍼티
 		/// </summary>
 		public IReadOnlyList<FileItem> Files => files.Values.ToList(); 
-		
+
+		/// <summary>새 처리 요청의 독립된 스냅샷으로 기존 작업 목록을 교체한다.</summary>
+		internal void ReplaceFiles(IEnumerable<FileItem> requestedFiles)
+		{
+			if (requestedFiles == null) throw new ArgumentNullException(nameof(requestedFiles));
+			var replacement = new Dictionary<string, FileItem>(StringComparer.OrdinalIgnoreCase);
+			foreach (var item in requestedFiles)
+			{
+				var snapshot = item.CreateSnapshot();
+				replacement[snapshot.FilePath] = snapshot;
+			}
+
+			// 새 목록 구성이 성공한 뒤에만 기존 목록을 교체한다.
+			files.Clear();
+			foreach (var pair in replacement)
+				files.Add(pair.Key, pair.Value);
+		}
+
 		/// <summary>
 		/// 현재 프로세스의 FileItem들을 종합적으로 모아, 관리하는 클래스
 		/// </summary>
