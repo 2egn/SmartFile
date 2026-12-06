@@ -1,0 +1,43 @@
+﻿<Window x:Class="SmartFile.OptionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SmartFile"
+        mc:Ignorable="d"
+        Height="250" Width="400" Background="#FF292929">
+
+	<WindowChrome.WindowChrome>
+		<WindowChrome UseAeroCaptionButtons="False" />
+	</WindowChrome.WindowChrome>
+
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition/>
+			<ColumnDefinition Width="7*"/>
+		</Grid.ColumnDefinitions>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="41*"/>
+			<RowDefinition Height="58*"/>
+			<RowDefinition Height="135*"/>
+		</Grid.RowDefinitions>
+		<!-- Row 0 -->
+		<Label x:Name="TitleLabel" Grid.Row="0" Content="파일 처리" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center" Grid.ColumnSpan="2" Foreground="White" FontWeight="Bold" FontSize="16"/>
+		<Button x:Name="CloseBtn" Click="CloseBtn_Click" Focusable="False" Style="{DynamicResource SimpleDarkBtnStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="320,0,0,0" Width="20" Height="20" Grid.Column="1">
+			<local:SvgIcon Foreground="White" x:Name="CloseIcon" SvgPath="Resources\Icons\icon_X.svg" Style="{DynamicResource SvgIconStyle}"/>
+		</Button>
+		<!-- Row 1 -->
+		<Grid Grid.ColumnSpan="2" Margin="0,60,0,0" Grid.RowSpan="2">
+			<Label x:Name="DialogLabel" Content="파일 처리 방식을 선택해주세요" Foreground="White" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Height="35" Margin="0,-14,0,-4" FontWeight="Bold" FontSize="18"/>
+		</Grid>
+		<!-- Row 2-->
+		<Grid Grid.Row="1" Margin="0,58,0,30" Grid.ColumnSpan="2" Grid.RowSpan="2">
+			<Button x:Name="ConvertBtn" Click="ConvertBtn_Click" Focusable="False" Style="{DynamicResource SimpleDarkBtnStyle}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="50,0,0,0" Width="120" Height="40" Background="White">
+				<Label Content="변환" Foreground="Black" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontWeight="Bold" FontSize="18"/>
+			</Button>
+			<Button x:Name="CompressBtn" Click="CompressBtn_Click" Focusable="False" Style="{DynamicResource SimpleDarkBtnStyle}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,50,0" Width="120" Height="40" Background="White">
+				<Label Content="압축" Foreground="Black" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="18" FontWeight="Bold"/>
+			</Button>
+		</Grid>
+	</Grid>
+</Window>

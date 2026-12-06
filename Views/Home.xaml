@@ -141,7 +141,7 @@
 									</Grid.ColumnDefinitions>
 									<!-- FileItem이 이 현재 인스턴스의 dataContext의 속성을 사용 -->
 									<SmartFile:SvgIcon Foreground="White" x:Name="fileIcon" Grid.Column="0" SvgPath="Resources\Icons\icon_File.svg" Width="25" Height="25" Style="{DynamicResource SvgIconStyle}" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-									<Label x:Name="fileName" Grid.Column="1" Grid.Row="0" Content="{Binding FileName}" Foreground="White" Margin="0,0,0,0" VerticalAlignment="Bottom"/>
+									<Label x:Name="fileName" Grid.Column="1" Grid.Row="0" Content="{Binding FileName}" ToolTip="{Binding FilePath}" Foreground="White" Margin="0,0,0,0" VerticalAlignment="Bottom"/>
 									<Label x:Name="fileSize" Grid.Column="1" Grid.Row="1" Content="{Binding FileSize, Converter={StaticResource FileSizeConverter}, Mode=OneWay}" Foreground="#FF6D6D6D" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="14" FontWeight="Bold"/>
 									<Button x:Name="DeleteFileBtn" Style="{DynamicResource SimpleDarkBtnStyle}" Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="25" Height="25" Click="DeleteFile_Click" Margin="0,0,10,0">
 										<SmartFile:SvgIcon Foreground="Red" x:Name="cancelBtn" SvgPath="Resources\Icons\icon_X.svg" Width="20" Height="20" Style="{DynamicResource SvgIconStyle}"/>
@@ -198,6 +198,6 @@
 		<StackPanel/>
 
 		<!-- 최하단 '시작' 버튼 영역 (Row 3) -->
-		<Button x:Name="StartBtn" Click="StartBtn_Click" IsEnabled="False" Grid.Row="3" Width="100" Height="40" HorizontalAlignment="Right" Style="{DynamicResource SimpleDarkBtnStyle}" Background="White" Content="시작" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Noto Sans KR" FontWeight="Bold" FontSize="16" Margin="0,0,30,0"  />
+		<Button x:Name="StartBtn" Click="StartBtn_Click" IsEnabled="False" Grid.Row="3" Width="100" Height="40" HorizontalAlignment="Right" Style="{DynamicResource SimpleDarkBtnStyle}" Content="시작" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Noto Sans KR" FontWeight="Bold" FontSize="16" Margin="0,0,30,0" Foreground="Black" Background="#FFE4E4E4"  />
 	</Grid>
 </UserControl>

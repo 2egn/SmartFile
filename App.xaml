@@ -6,6 +6,13 @@
     <Application.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
+				<!-- MahApps 기본 컨트롤과 폰트 -->
+				<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;Component/Styles/Controls.xaml"/>
+				<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml"/>
+
+				<!-- 다크 테마 + 파란 강조색 -->
+				<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Blue.xaml"/>
+
 				<ResourceDictionary Source="/Resources/UIStyles.xaml"/>
 				<ResourceDictionary Source="/Resources/Converters.xaml"/>
 			</ResourceDictionary.MergedDictionaries>

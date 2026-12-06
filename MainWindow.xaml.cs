@@ -32,34 +32,38 @@ namespace SmartFile
 		{
 			InitializeComponent();
 			homeView.FileProcessRequest += HomeView_FileProcessRequest;
+			homeView.FileStateGetter += FileStateGetter;
 		}
 
-		
-		private void HomeView_FileProcessRequest(object sender, IReadOnlyList<FileItem> files)
+
+
+		/// <summary> Home에서 전달된 파일 처리 요청 </summary>
+		private void HomeView_FileProcessRequest(object sender, (IReadOnlyList<FileItem> files, OptionWindow.OptionResult result) args)
 		{
-			// 시작 시점의 요청 목록으로 교체한다. 이전 요청의 파일을 누적하지 않는다.
-			FC.ReplaceFiles(files);
-			// 실제 변환/압축 실행은 해당 기능 구현 시 이 목록에 연결한다.
+			// 시작 시점의 요청 목록으로 교체
+			FC.ReplaceFiles(args.files);
+			if (args.result == OptionWindow.OptionResult.Convert)
+				MenuChange(ContentType.Convert);
+			else if (args.result == OptionWindow.OptionResult.Compress)
+				MenuChange(ContentType.Compress);
 		}
 
-		private void CloseBtn_Click(object sender, RoutedEventArgs e)
+		/// <summary> FileController의 현재 상태를 가져오는 메소드 </summary>
+		private FileController.FileProcessState FileStateGetter()
 		{
-			this.Close();
+			return FC.ProcessState;
 		}
 
-		private void MaximizeBtn_Click(object sender, RoutedEventArgs e)
-		{
-			this.WindowState = this.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;	
-		}
+		private void CloseBtn_Click(object sender, RoutedEventArgs e) 
+		=> this.Close();
 
-		private void MinimizeBtn_Click(object sender, RoutedEventArgs e)
-		{
-			this.WindowState = WindowState.Minimized;
-		}
-		/// <summary>
-		/// 최대화면/일반화면 전환 시 버튼 아이콘 변경
-		/// </summary>
+		private void MaximizeBtn_Click(object sender, RoutedEventArgs e) 
+		=> this.WindowState = this.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
+		private void MinimizeBtn_Click(object sender, RoutedEventArgs e) 
+		=> this.WindowState = WindowState.Minimized;
+
+		/// <summary> 최대화면/일반화면 전환 시 버튼 아이콘 변경 </summary>
 		private void Window_StateChanged(object sender, EventArgs e)
 		{ // CornerRadius와 BorderThickness 바꾸는 이유 : 최대화면 창 잘림 방지
 			if (this.WindowState == WindowState.Maximized)
@@ -102,7 +106,7 @@ namespace SmartFile
 		private void MainFrame_Initialized(object sender, EventArgs e)
 		{
 			homeView = new Views.Home();
-			convertView = new Views.Convert();
+			convertView = new Views.Convert(() => FC.Files); // 파이
 			compressView = new Views.Compress();
 			presetView = new Views.Preset();
 			resultView = new Views.Result();
@@ -143,25 +147,15 @@ namespace SmartFile
 				(btn.Content as StackPanel).Children.OfType<SvgIcon>().First().Foreground = btn.IsEnabled ? new SolidColorBrush(Colors.Gray) : new SolidColorBrush(Colors.White);
 			}
 		}
-		private void HomeButton_Click(object sender, RoutedEventArgs e)
-		{
-			MenuChange(ContentType.Home);
-		}
-		private void ConvertButton_Click(object sender, RoutedEventArgs e)
-		{
-			MenuChange(ContentType.Convert);
-		}
-		private void CompressButton_Click(object sender, RoutedEventArgs e)
-		{
-			MenuChange(ContentType.Compress);
-		}
-		private void PresetButton_Click(object sender, RoutedEventArgs e)
-		{
-			MenuChange(ContentType.Preset);
-		}
-		private void ResultButton_Click(object sender, RoutedEventArgs e)
-		{
-			MenuChange(ContentType.Result);
-		}
+		private void HomeButton_Click(object sender, RoutedEventArgs e) 
+		=> MenuChange(ContentType.Home);
+		private void ConvertButton_Click(object sender, RoutedEventArgs e) 
+		=> MenuChange(ContentType.Convert);
+		private void CompressButton_Click(object sender, RoutedEventArgs e) 
+		=> MenuChange(ContentType.Compress);
+		private void PresetButton_Click(object sender, RoutedEventArgs e) 
+		=> MenuChange(ContentType.Preset);
+		private void ResultButton_Click(object sender, RoutedEventArgs e) 
+		=> MenuChange(ContentType.Result);
 	}
 }

@@ -25,10 +25,10 @@ namespace SmartFile.Controller
 		/// <summary><code><see cref="FileSize"/> = 파일의 크기</code></summary>
 		public long FileSize { get; private set; }
 
-		/// <summary>파일을 다시 읽지 않고 현재 메타데이터를 별도 객체로 복사한다.</summary>
+		/// <summary>파일을 다시 읽지 않고 현재 메타데이터를 별도 객체로 복사</summary>
 		internal FileItem CreateSnapshot()
 		{
-			// 현재 필드는 문자열과 값 형식뿐이므로 얕은 복사로 독립된 스냅샷이 된다.
+			// 현재 필드는 문자열과 값 형식뿐이므로 얕은 복사로 독립된 스냅샷이 됨
 			return (FileItem)MemberwiseClone();
 		}
 
@@ -37,7 +37,7 @@ namespace SmartFile.Controller
 			var info = new FileInfo(path);
 			string fullPath = info.FullName;
 			string name = info.Name;
-			string extension = info.Extension;
+			string extension = info.Extension.TrimStart('.').ToLowerInvariant(); //확장자 문자열 정규화
 			long size = info.Length;
 
 			FilePath = fullPath;

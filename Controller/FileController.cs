@@ -4,11 +4,15 @@ using System.Linq;
 
 namespace SmartFile.Controller
 {
-	/// <summary>
-	/// 프로세스 파일 종합적 관리 클래스
-	/// </summary>
+	/// <summary>프로세스 파일 종합적 관리 클래스</summary>
 	internal class FileController
 	{
+		/// <summary >Idle - 작업 안하는 중 / Processing - 작업 중 </summary>
+		public enum FileProcessState
+		{
+			Idle, Processing
+		}
+		
 		/// <summary>
 		/// 현재 프로세스에서 관리되는 <see cref="FileItem"/>를 담는 딕셔너리
 		/// </summary>
@@ -19,13 +23,14 @@ namespace SmartFile.Controller
 		private readonly Dictionary<string, FileItem> files = new Dictionary<string, FileItem>(StringComparer.OrdinalIgnoreCase);
 		public long TotalFileSize => files.Values.Sum(file => file.FileSize); // 총 파일 크기 합계
 		public int TotalFileCount => files.Count; // 총 파일 개수
+		public FileProcessState ProcessState { get; private set; } = FileProcessState.Idle; // 현재 파일 처리 상태
 
 		/// <summary>
 		/// <see cref="files"/>를 기반으로, 해당 딕셔너리의 스냅샷을 읽기 전용 컬렉션으로 제공하는 프로퍼티
 		/// </summary>
 		public IReadOnlyList<FileItem> Files => files.Values.ToList(); 
 
-		/// <summary>새 처리 요청의 독립된 스냅샷으로 기존 작업 목록을 교체한다.</summary>
+		/// <summary>새 처리 요청이 들어오면 해당 파일 목록으로 교체</summary>
 		internal void ReplaceFiles(IEnumerable<FileItem> requestedFiles)
 		{
 			if (requestedFiles == null) throw new ArgumentNullException(nameof(requestedFiles));
@@ -36,22 +41,13 @@ namespace SmartFile.Controller
 				replacement[snapshot.FilePath] = snapshot;
 			}
 
-			// 새 목록 구성이 성공한 뒤에만 기존 목록을 교체한다.
+			// 새 목록 구성이 성공한 뒤에만 기존 목록을 교체
 			files.Clear();
 			foreach (var pair in replacement)
 				files.Add(pair.Key, pair.Value);
+			
 		}
 
-		/// <summary>
-		/// 현재 프로세스의 FileItem들을 종합적으로 모아, 관리하는 클래스
-		/// </summary>
-		/// <param name="newFiles">이번 batch에 추가 되는 파일들</param>
-		internal void AppendFile(List<FileItem> newFiles){
-			foreach (var file in newFiles)
-			{
-				files[file.FilePath] = file;
-			}
-		}
 
 		/// <summary>
 		/// 받은 <see cref="FileItem"/>`을 <see cref="FileController"/>에서 제거하는 메서드
@@ -79,3 +75,16 @@ namespace SmartFile.Controller
 		}
 	}
 }
+
+
+
+///// <summary> Deprecated, ReplaceFiles()로 대체됨
+///// 현재 프로세스의 FileItem들을 종합적으로 모아, 관리하는 클래스
+///// </summary>
+///// <param name="newFiles">이번 batch에 추가 되는 파일들</param>
+//internal void AppendFile(List<FileItem> newFiles){
+//	foreach (var file in newFiles)
+//	{
+//		files[file.FilePath] = file;
+//	}
+//}
