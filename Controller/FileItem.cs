@@ -11,6 +11,7 @@ namespace SmartFile.Controller
 	/// </remarks>
 	internal class FileItem
 	{
+		/// <summary>전달받은 경로의 파일 정보를 읽어 객체 생성</summary>
 		public FileItem(string path)
 		{
 			UpdateFile(path);
@@ -32,6 +33,7 @@ namespace SmartFile.Controller
 			return (FileItem)MemberwiseClone();
 		}
 
+		/// <summary>파일 정보를 다시 읽고 경로, 이름, 확장자, 크기 갱신</summary>
 		public void UpdateFile(string path)
 		{
 			var info = new FileInfo(path);

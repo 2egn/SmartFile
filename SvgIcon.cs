@@ -13,6 +13,7 @@ namespace SmartFile
 	 */
 	public class SvgIcon : Control
 	{
+		/// <summary>SvgIcon 전용 기본 스타일을 사용하도록 메타데이터 설정</summary>
 		static SvgIcon()
 		{
 			DefaultStyleKeyProperty.OverrideMetadata(typeof(SvgIcon), new FrameworkPropertyMetadata(typeof(SvgIcon)));

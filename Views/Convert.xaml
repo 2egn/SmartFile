@@ -1,55 +1,87 @@
 ﻿<UserControl xmlns:SmartFile="clr-namespace:SmartFile"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:SmartFile.Views"
-             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"  x:Class="SmartFile.Views.Convert"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800" Loaded="UserControl_Loaded">
-	<Grid>
-		<Grid.RowDefinitions>
-			<RowDefinition Height="303*"/>
-			<RowDefinition Height="59*"/>
-			<RowDefinition Height="88*"/>
-		</Grid.RowDefinitions>
-
-		<!-- Row 0 -->
-		<Label x:Name="ViewNameLabel" Content="파일 변환" Margin="30,13,0,0" Foreground="White" FontWeight="Bold" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Top" Height="42" Width="114"/>
-		<TextBlock x:Name="WarningLabel" Foreground="#FFE6FF00" FontWeight="Bold" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Top" Height="70" Width="400" Margin="0,125,0,0" TextWrapping="WrapWithOverflow" TextAlignment="Center"/>
-		<!-- ListBox 영역 -->
-		<Grid x:Name="contentGrid">
-			<Label x:Name="FileListExtensionLabel" Content="확장자 표기 라벨" FontWeight="Bold" FontFamily="Arial Black" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Width="250" Height="25" Margin="0,0,0,170" HorizontalContentAlignment="Center"/>
-			<ListBox x:Name="FileListbox" Grid.Row="0" Margin="150,80,150,50" HorizontalContentAlignment="Center" mah:ScrollViewerHelper.IsHorizontalScrollWheelEnabled="True" BorderBrush="#FF1D1D1D" BorderThickness="2,2,2,2" ClipToBounds="True"/>
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" x:Class="SmartFile.Views.Convert"
+             mc:Ignorable="d" d:DesignHeight="450" d:DesignWidth="800" Loaded="UserControl_Loaded">
+	<Grid x:Name="DetailsLayout">
+		<Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0.42*" MinWidth="220" MaxWidth="320"/></Grid.ColumnDefinitions>
+		<Grid x:Name="PageBody" Margin="30,13,30,15" TextElement.FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}">
+			<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+		<Grid>
+			<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+			<Label x:Name="ViewNameLabel" Content="파일 변환" Style="{StaticResource PageTitleStyle}"/>
+			<Button x:Name="SavePresetBtn" Content="프리셋 저장" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="8,5" FontSize="12" IsEnabled="False" Click="SavePresetBtn_Click"/>
+			<TextBlock x:Name="PresetNoticeText" Grid.Row="1" TextWrapping="Wrap" Foreground="#FF8EDBE6" Visibility="Collapsed" Margin="0,0,0,8"/>
 		</Grid>
-		<!-- Row 1 -->
-		<Grid x:Name="comboBoxGrid" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-			<ComboBox x:Name="IptTypeBox" HorizontalAlignment="Center" VerticalAlignment="Center" Width="140" Height="44" Grid.Row="1" Margin="0,0,220,0" mah:TextBoxHelper.Watermark="입력 형식" mah:TextBoxHelper.WatermarkAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold" SelectionChanged="IptTypeBox_SelectionChanged">
-				<ComboBox.Foreground>
-					<SolidColorBrush Color="White"/>
-				</ComboBox.Foreground>
-				<ComboBox.ItemTemplate>
-					<DataTemplate>
-						<TextBlock>
-							<TextBlock.Text>
-								<MultiBinding StringFormat="{}{0} ({1})">
-									<Binding Path="Key"/>
-									<Binding Path="Value"/>
-								</MultiBinding>
-							</TextBlock.Text>
-						</TextBlock>
-					</DataTemplate>
-				</ComboBox.ItemTemplate>
-			</ComboBox>
-			<Label x:Name="ArrowLabel" Content="→" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="20"/>
-			<ComboBox x:Name="OutTypeBox" HorizontalAlignment="Center" VerticalAlignment="Center" Width="140" Height="44" Grid.Row="1" Margin="220,0,0,0" mah:TextBoxHelper.Watermark="출력 형식" mah:TextBoxHelper.WatermarkAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold" SelectionChanged="OutTypeBox_SelectionChanged"/>
+			<TextBlock x:Name="WarningLabel" Grid.RowSpan="4" Foreground="#FF999999" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,50,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+			<Grid x:Name="contentGrid" Grid.Row="1" Margin="0,0,0,12">
+				<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+				<Label x:Name="FileListExtensionLabel" Content="입력 형식을 지정해주세요" FontWeight="Bold" HorizontalContentAlignment="Center" Margin="0,0,0,6"/>
+				<ListBox x:Name="FileListbox" Grid.Row="1" SelectionChanged="FileListbox_SelectionChanged" HorizontalContentAlignment="Stretch"
+					mah:ScrollViewerHelper.IsHorizontalScrollWheelEnabled="True" BorderBrush="#FF1D1D1D" BorderThickness="2" ClipToBounds="True"/>
+			</Grid>
+			<Grid x:Name="comboBoxGrid" Grid.Row="2" Margin="0,0,0,12">
+				<Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+				<SmartFile:RequiredInputBorder x:Name="InputTypeBorder">
+					<ComboBox FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}" x:Name="IptTypeBox" Foreground="White" HorizontalContentAlignment="Center" FontWeight="Bold"
+						Height="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.10|36|58}"
+						mah:TextBoxHelper.Watermark="입력 형식" mah:TextBoxHelper.WatermarkAlignment="Center" SelectionChanged="IptTypeBox_SelectionChanged">
+						<ComboBox.ItemTemplate><DataTemplate><TextBlock><TextBlock.Text>
+							<MultiBinding StringFormat="{}{0} ({1})"><Binding Path="Key"/><Binding Path="Value"/></MultiBinding>
+						</TextBlock.Text></TextBlock></DataTemplate></ComboBox.ItemTemplate>
+					</ComboBox>
+				</SmartFile:RequiredInputBorder>
+				<Label x:Name="ArrowLabel" Grid.Column="1" Content="→" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontWeight="Bold" FontSize="20"/>
+				<SmartFile:RequiredInputBorder x:Name="OutputTypeBorder" Grid.Column="2">
+					<ComboBox FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}" x:Name="OutTypeBox" HorizontalContentAlignment="Center" FontWeight="Bold"
+						Height="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.10|36|58}"
+						mah:TextBoxHelper.Watermark="출력 형식" mah:TextBoxHelper.WatermarkAlignment="Center" SelectionChanged="OutTypeBox_SelectionChanged"/>
+				</SmartFile:RequiredInputBorder>
+			</Grid>
+			<Grid x:Name="ButtonGrid" Grid.Row="3">
+				<StackPanel>
+					<StackPanel x:Name="TextOptionsPanel" Visibility="Collapsed" Margin="0,0,0,10">
+						<Grid>
+							<Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+							<Grid x:Name="TextDelimiterPanel" Visibility="Collapsed" Margin="0,0,8,0">
+								<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+								<TextBlock Text="TXT 구분자" Foreground="#FFDDDDDD" VerticalAlignment="Center" Margin="0,0,8,0"/>
+								<SmartFile:RequiredInputBorder x:Name="TextDelimiterBorder" Grid.Column="1">
+									<ComboBox x:Name="TextDelimiterBox" MinHeight="30" SelectionChanged="TextDelimiterBox_SelectionChanged" mah:TextBoxHelper.Watermark="구분자 선택">
+										<ComboBoxItem Content="탭" Tag="tab"/><ComboBoxItem Content="쉼표 (,)" Tag="comma"/>
+										<ComboBoxItem Content="세미콜론 (;)" Tag="semicolon"/><ComboBoxItem Content="파이프 (|)" Tag="pipe"/>
+									</ComboBox>
+								</SmartFile:RequiredInputBorder>
+							</Grid>
+							<Grid x:Name="WorksheetPanel" Grid.Column="1" Visibility="Collapsed">
+								<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+								<TextBlock Text="시트 번호" Foreground="#FFDDDDDD" VerticalAlignment="Center" Margin="0,0,8,0"/>
+								<SmartFile:RequiredInputBorder x:Name="WorksheetBorder" Grid.Column="1">
+									<TextBox x:Name="WorksheetNumberBox" Text="1" MinHeight="30" VerticalContentAlignment="Center" TextChanged="WorksheetNumberBox_TextChanged" ToolTip="파일마다 같은 번호의 시트를 변환합니다. 없는 시트는 해당 파일의 실패로 표시됩니다."/>
+								</SmartFile:RequiredInputBorder>
+							</Grid>
+						</Grid>
+						<TextBlock x:Name="TableExportNote" Visibility="Collapsed" Margin="0,6,0,0" FontSize="11" Foreground="#FFAAAAAA" TextWrapping="Wrap" Text="선택한 시트의 셀 값만 내보냅니다. 서식·차트는 제외되며 수식은 저장된 계산값을 사용합니다."/>
+					</StackPanel>
+					<Grid Margin="0,0,0,12">
+						<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+						<SmartFile:RequiredInputBorder x:Name="OutputFolderBorder">
+							<Button FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}" x:Name="SelectFolderBtn" Content="저장할 폴더 선택" Padding="10,4" Click="SelectFolderBtn_Click"
+								Width="{Binding ActualWidth, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.29|130|230}"
+								Height="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.08|32|50}"/>
+						</SmartFile:RequiredInputBorder>
+						<Border Grid.Column="1" Width="1" Background="#FF666666" Margin="10,4"/>
+						<TextBlock x:Name="OutputDirectoryText" Grid.Column="2" Text="폴더를 선택해주세요" VerticalAlignment="Center" Foreground="#FFBBBBBB" TextTrimming="CharacterEllipsis"/>
+					</Grid>
+					<Button FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}" x:Name="StartConvertBtn" Content="변환 시작하기" HorizontalAlignment="Center" FontWeight="Bold" IsEnabled="False"
+						Width="{Binding ActualWidth, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.28|118|240}"
+						Height="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.085|34|54}"
+						Style="{DynamicResource MahApps.Styles.Button.Dialogs}" Click="StartConvertBtn_Click" ToolTip="입력·출력 형식, 저장 폴더와 필요한 변환 옵션을 선택해주세요."/>
+				</StackPanel>
+			</Grid>
 		</Grid>
-		<!-- Row 2 -->
-		<Grid x:Name="ButtonGrid" Grid.Row="2">
-			<Button x:Name="StartConvertBtn" Content="변환 시작하기" HorizontalAlignment="Center" Width="118" Height="30" Style="{DynamicResource MahApps.Styles.Button.Dialogs}" FontWeight="Bold"/>
-		</Grid>
-
-
-
+		<SmartFile:FileDetailsHost x:Name="DetailsHost" Grid.Column="1" HorizontalAlignment="Stretch"/>
 	</Grid>
 </UserControl>

@@ -12,16 +12,18 @@
 	<UserControl.Resources>
 		<Controller:FormatConverter x:Key="FormatConverter"/>
 	</UserControl.Resources>
-	<Grid>
+	<Grid x:Name="DetailsLayout">
+		<Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0.42*" MinWidth="220" MaxWidth="320"/></Grid.ColumnDefinitions>
+	<Grid x:Name="PageBody" TextElement.FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}">
 		<Grid.RowDefinitions>
-			<RowDefinition Height="75*"/>
+			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="212*"/>
 			<RowDefinition Height="89*"/>
 			<RowDefinition Height="74*"/>
 		</Grid.RowDefinitions>
 
 		<!-- 최상단 제목 (Row 1) -->
-		<Label x:Name="ViewNameLabel" Content="파일 추가" Margin="30,0,0,0" Foreground="White" FontWeight="Bold" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Center" Height="42" Width="114"/>
+		<Label x:Name="ViewNameLabel" Content="파일 추가" Style="{StaticResource PageTitleStyle}" Margin="30,13,0,12"/>
 
 		<!-- 중앙 파일 확인 영역 (Row 2) -->
 
@@ -34,11 +36,11 @@
 			<!-- Border에는 파선을 그리는게 없어서 StrokeDashArray 속성이 있는 Rectangle을 사용 -->
 			<Grid x:Name="fileDropContainer">
 				<Rectangle Stroke="#CC808080" StrokeThickness="1" RadiusX="15" RadiusY="15" StrokeDashArray="4 2" />
-				<StackPanel Width="250" HorizontalAlignment="Center" VerticalAlignment="Center">
-					<SmartFile:SvgIcon SvgPath="Resources\Icons\icon_fPlus.svg" Foreground="White" Width="35" Height="35" Style="{DynamicResource SvgIconStyle}" Margin="0,0,0,10"/>
+				<StackPanel Width="{Binding ActualWidth, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.55|220|420}" HorizontalAlignment="Center" VerticalAlignment="Center">
+					<SmartFile:SvgIcon SvgPath="Resources\Icons\icon_fPlus.svg" Foreground="White" Style="{DynamicResource DropSvgIconStyle}" Margin="0,0,0,10"/>
 					<Label HorizontalAlignment="Center" Margin="0,2,0,2" Foreground="#FFD4D4D4"  FontWeight="Bold" Content="파일을 이곳에 끌어다 놓으세요" Background="{x:Null}"/>
 					<Label HorizontalAlignment="Center" Foreground="#FF8A8A8A" FontSize="9" Content="또는 파일 탐색기로 불러오기"/>
-					<Button x:Name="FileBtn" Style="{DynamicResource SimpleDarkBtnStyle}" Height="28" Width="89" HorizontalContentAlignment="Center" Content="파일 선택" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF272424" Margin="0,10,0,0" IsManipulationEnabled="True" Click="FileBtn_Click" />
+					<Button FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}" x:Name="FileBtn" Style="{DynamicResource SimpleDarkBtnStyle}" Height="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.065|28|44}" Width="{Binding ActualWidth, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.18|90|180}" HorizontalContentAlignment="Center" Content="파일 선택" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF272424" Margin="0,10,0,0" IsManipulationEnabled="True" Click="FileBtn_Click" />
 				</StackPanel>
 			</Grid>
 
@@ -129,22 +131,22 @@
 						</ItemsControl.ItemsPanel>
 						<ItemsControl.ItemTemplate>
 							<DataTemplate>
-								<Grid Margin="10,0,0,0">
+								<Grid Margin="10,0,0,0" Background="Transparent" MouseLeftButtonUp="FileRow_MouseLeftButtonUp" Cursor="Hand">
 									<Grid.RowDefinitions>
 										<RowDefinition Height="25*"/>
 										<RowDefinition Height="25*"/>
 									</Grid.RowDefinitions>
 									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="35*"/>
+										<ColumnDefinition Width="Auto"/>
 										<ColumnDefinition Width="350*"/>
-										<ColumnDefinition Width="24*"/>
+										<ColumnDefinition Width="Auto"/>
 									</Grid.ColumnDefinitions>
 									<!-- FileItem이 이 현재 인스턴스의 dataContext의 속성을 사용 -->
-									<SmartFile:SvgIcon Foreground="White" x:Name="fileIcon" Grid.Column="0" SvgPath="Resources\Icons\icon_File.svg" Width="25" Height="25" Style="{DynamicResource SvgIconStyle}" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-									<Label x:Name="fileName" Grid.Column="1" Grid.Row="0" Content="{Binding FileName}" ToolTip="{Binding FilePath}" Foreground="White" Margin="0,0,0,0" VerticalAlignment="Bottom"/>
-									<Label x:Name="fileSize" Grid.Column="1" Grid.Row="1" Content="{Binding FileSize, Converter={StaticResource FileSizeConverter}, Mode=OneWay}" Foreground="#FF6D6D6D" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="14" FontWeight="Bold"/>
-									<Button x:Name="DeleteFileBtn" Style="{DynamicResource SimpleDarkBtnStyle}" Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="25" Height="25" Click="DeleteFile_Click" Margin="0,0,10,0">
-										<SmartFile:SvgIcon Foreground="Red" x:Name="cancelBtn" SvgPath="Resources\Icons\icon_X.svg" Width="20" Height="20" Style="{DynamicResource SvgIconStyle}"/>
+									<SmartFile:SvgIcon Foreground="White" x:Name="fileIcon" Grid.Column="0" SvgPath="Resources\Icons\icon_File.svg" Style="{DynamicResource FileSvgIconStyle}" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0,8,0"/>
+									<Label FontSize="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.029|12|18}" x:Name="fileName" Grid.Column="1" Grid.Row="0" Content="{Binding FileName}" ToolTip="{Binding FilePath}" Foreground="White" Margin="0,0,0,0" VerticalAlignment="Bottom"/>
+									<Label x:Name="fileSize" Grid.Column="1" Grid.Row="1" Content="{Binding FileSize, Converter={StaticResource FileSizeConverter}, Mode=OneWay}" Foreground="#FF6D6D6D" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.031|12|20}" FontWeight="Bold"/>
+									<Button x:Name="DeleteFileBtn" Style="{DynamicResource IconActionButtonStyle}" Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Click="DeleteFile_Click" Margin="0,0,10,0">
+										<SmartFile:SvgIcon Foreground="Red" x:Name="cancelBtn" SvgPath="Resources\Icons\icon_X.svg" Style="{DynamicResource ActionSvgIconStyle}"/>
 									</Button>
 								</Grid>
 							</DataTemplate>
@@ -184,20 +186,22 @@
 				</Label.Foreground>
 			</Label>
 			<!-- 파일 대체 추가 버튼, 리스트 초기화 버튼 -->
-			<StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Width="45" Margin="10,5,0,0" Orientation="Horizontal" >
-				<Button x:Name="FileBtn_Alt" Style="{DynamicResource SimpleDarkBtnStyle}"
-					VerticalAlignment="Top" FontWeight="Bold" FontSize="14" Grid.ColumnSpan="2" Height="21" Margin="0,0,5,0" Click="FileBtn_Click">
-					<SmartFile:SvgIcon x:Name="fPlusIcon" SvgPath="Resources\Icons\icon_fPlus.svg" Width="20" Height="20" Style="{DynamicResource SvgIconStyle}" Foreground="White"/>
+			<StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,5,0,0" Orientation="Horizontal" >
+				<Button x:Name="FileBtn_Alt" Style="{DynamicResource IconActionButtonStyle}"
+					VerticalAlignment="Top" FontWeight="Bold" FontSize="14" Grid.ColumnSpan="2" Margin="0,0,5,0" Click="FileBtn_Click">
+					<SmartFile:SvgIcon x:Name="fPlusIcon" SvgPath="Resources\Icons\icon_fPlus.svg" Style="{DynamicResource ActionSvgIconStyle}" Foreground="White"/>
 				</Button>
-				<Button x:Name="ResetBtn" Style="{DynamicResource SimpleDarkBtnStyle}"
-				    VerticalAlignment="Top" FontWeight="Bold" FontSize="14" Grid.ColumnSpan="2" Height="21" Click="ResetBtn_Click">
-					<SmartFile:SvgIcon x:Name="ResetIcon" SvgPath="Resources\Icons\icon_Reset.svg" Width="20" Height="20" Style="{DynamicResource SvgIconStyle}" Foreground="Gray"/>
+				<Button x:Name="ResetBtn" Style="{DynamicResource IconActionButtonStyle}"
+				    VerticalAlignment="Top" FontWeight="Bold" FontSize="14" Grid.ColumnSpan="2" Click="ResetBtn_Click">
+					<SmartFile:SvgIcon x:Name="ResetIcon" SvgPath="Resources\Icons\icon_Reset.svg" Style="{DynamicResource ActionSvgIconStyle}" Foreground="Gray"/>
 				</Button>
 			</StackPanel>
 		</Grid>
 		<StackPanel/>
 
 		<!-- 최하단 '시작' 버튼 영역 (Row 3) -->
-		<Button x:Name="StartBtn" Click="StartBtn_Click" IsEnabled="False" Grid.Row="3" Width="100" Height="40" HorizontalAlignment="Right" Style="{DynamicResource SimpleDarkBtnStyle}" Content="시작" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Noto Sans KR" FontWeight="Bold" FontSize="16" Margin="0,0,30,0" Foreground="Black" Background="#FFE4E4E4"  />
+		<Button x:Name="StartBtn" Click="StartBtn_Click" IsEnabled="False" Grid.Row="3" Width="{Binding ActualWidth, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.2|100|200}" Height="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.09|36|60}" HorizontalAlignment="Right" Style="{DynamicResource SimpleDarkBtnStyle}" Content="시작" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Noto Sans KR" FontWeight="Bold" FontSize="{Binding ActualHeight, ElementName=PageBody, Converter={StaticResource ResponsiveSizeConverter}, ConverterParameter=0.036|14|22}" Margin="0,0,30,0" Foreground="Black" Background="#FFE4E4E4"  />
+	</Grid>
+		<SmartFile:FileDetailsHost x:Name="DetailsHost" Grid.Column="1" HorizontalAlignment="Stretch"/>
 	</Grid>
 </UserControl>

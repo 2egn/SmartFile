@@ -1,0 +1,51 @@
+<Window
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" x:Class="SmartFile.SettingsWindow"
+        Title="설정" Width="560" Height="470" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="#FF1E1E1E" Foreground="White">
+	<Grid Margin="22">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="*"/>
+			<RowDefinition Height="Auto"/>
+		</Grid.RowDefinitions>
+		<TextBlock Text="설정" FontWeight="Bold" FontSize="24" Margin="0,0,0,18"/>
+		<StackPanel Grid.Row="1">
+			<TextBlock Text="기본 저장 폴더" FontWeight="Bold" Margin="0,0,0,7"/>
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*"/>
+					<ColumnDefinition Width="Auto"/>
+					<ColumnDefinition Width="Auto"/>
+				</Grid.ColumnDefinitions>
+				<TextBox x:Name="DefaultFolderBox" VerticalContentAlignment="Center" ToolTip="비워두면 작업마다 저장 폴더를 선택합니다."/>
+				<Button Grid.Column="1" Content="찾아보기" Click="BrowseFolderBtn_Click" Padding="10,5" Margin="8,0,0,0"/>
+				<Button Grid.Column="2" Content="해제" Click="ClearFolderBtn_Click" Padding="10,5" Margin="6,0,0,0"/>
+			</Grid>
+			<TextBlock Text="변환·압축 화면의 기본 저장 위치입니다. 비워두면 직접 선택합니다." Foreground="#FFAAAAAA" FontSize="11" Margin="0,6,0,18" TextWrapping="Wrap"/>
+			<TextBlock Text="이미지 압축 기본 품질" FontWeight="Bold" Margin="0,0,0,8"/>
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*"/>
+					<ColumnDefinition Width="Auto"/>
+				</Grid.ColumnDefinitions>
+				<Slider x:Name="QualitySlider" Minimum="1" Maximum="100" Value="75" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="QualitySlider_ValueChanged"/>
+				<TextBlock x:Name="QualityText" Grid.Column="1" Text="75" Width="35" TextAlignment="Right" VerticalAlignment="Center"/>
+			</Grid>
+			<CheckBox x:Name="KeepOriginalCheckBox" Content="이미지 압축 시 원본 파일 보관" IsChecked="True" Foreground="White" Margin="0,20,0,0" ToolTip="해제하면 압축본 저장에 성공한 파일의 원본을 삭제하는 것이 기본값이 됩니다." mah:CheckBoxHelper.CheckGlyphForegroundChecked="#FF00FF3E" mah:CheckBoxHelper.CheckGlyphForegroundCheckedMouseOver="#FFC2ECB4"/>
+			<CheckBox x:Name="ClearHomeCheckBox" Content="작업이 모두 성공하면 홈 파일 목록 초기화" IsChecked="True" Foreground="White" Margin="0,14,0,0" mah:CheckBoxHelper.CheckGlyphForegroundChecked="#FF00FF3E" mah:CheckBoxHelper.CheckGlyphForegroundCheckedMouseOver="#FFC2ECB4"/>
+			<TextBlock x:Name="ErrorText" Foreground="#FFFF7777" TextWrapping="Wrap" Margin="0,12,0,0"/>
+		</StackPanel>
+		<Grid Grid.Row="2" Margin="0,15,0,0">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*"/>
+				<ColumnDefinition Width="Auto"/>
+				<ColumnDefinition Width="Auto"/>
+			</Grid.ColumnDefinitions>
+			<Button Content="기본값 복원" HorizontalAlignment="Left" Padding="12,6" Click="RestoreDefaultsBtn_Click"/>
+			<Button Grid.Column="1" Content="취소" IsCancel="True" Padding="20,6" Margin="0,0,8,0"/>
+			<Button Grid.Column="2" Content="저장" Padding="20,6" Click="SaveBtn_Click"/>
+		</Grid>
+	</Grid>
+</Window>

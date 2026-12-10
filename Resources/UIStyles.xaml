@@ -2,8 +2,25 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 					xmlns:svgc="clr-namespace:SharpVectors.Converters;assembly=SharpVectors.Converters.Wpf"
 					xmlns:local="clr-namespace:SmartFile"
+                    xmlns:controller="clr-namespace:SmartFile.Controller"
 					>
 	
+
+	<controller:ResponsiveSizeConverter x:Key="IconSizeConverter"/>
+
+	<!-- 홈/변환/압축/결과 화면의 공통 제목 -->
+	<Style x:Key="PageTitleStyle" TargetType="Label">
+		<Style.Resources><controller:ResponsiveSizeConverter x:Key="TitleSizeConverter"/></Style.Resources>
+		<Setter Property="FontFamily" Value="Malgun Gothic"/>
+		<Setter Property="FontWeight" Value="Bold"/>
+		<Setter Property="Foreground" Value="White"/>
+		<Setter Property="FontSize" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource TitleSizeConverter}, ConverterParameter=0.053|24|34}"/>
+		<Setter Property="Padding" Value="0"/>
+		<Setter Property="Margin" Value="0,0,0,12"/>
+		<Setter Property="HorizontalAlignment" Value="Left"/>
+		<Setter Property="VerticalAlignment" Value="Top"/>
+		<Setter Property="UseLayoutRounding" Value="True"/>
+	</Style>
 
 	<Style x:Key="SimpleDarkBtnStyle" TargetType="Button">
 		<Setter Property="Background" Value="Transparent"/>
@@ -44,7 +61,9 @@
 
 	<Style x:Key="SvgIconStyle" TargetType="local:SvgIcon">
 		<Setter Property="Width" Value="15"/>
-		<Setter Property="Height" Value="15"/>
+		<Setter Property="Height" Value="{Binding Width, RelativeSource={RelativeSource Self}}"/>
+		<Setter Property="UseLayoutRounding" Value="True"/>
+		<Setter Property="SnapsToDevicePixels" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="Template">
 			<Setter.Value>
@@ -73,4 +92,41 @@
 	</Style>
 
 	
+
+	<!-- 아이콘 용도별 크기. 가로를 기준으로 세로도 같게 유지 -->
+	<Style x:Key="HeaderSvgIconStyle" TargetType="local:SvgIcon" BasedOn="{StaticResource SvgIconStyle}">
+		<Setter Property="Width" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Button}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.5|15|20}"/>
+	</Style>
+	<Style x:Key="MenuSvgIconStyle" TargetType="local:SvgIcon" BasedOn="{StaticResource SvgIconStyle}">
+		<Setter Property="Width" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Button}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.375|15|21}"/>
+	</Style>
+	<Style x:Key="DropSvgIconStyle" TargetType="local:SvgIcon" BasedOn="{StaticResource SvgIconStyle}">
+		<Setter Property="Width" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.078|35|56}"/>
+	</Style>
+	<Style x:Key="FileSvgIconStyle" TargetType="local:SvgIcon" BasedOn="{StaticResource SvgIconStyle}">
+		<Setter Property="Width" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.056|25|40}"/>
+	</Style>
+	<Style x:Key="ActionSvgIconStyle" TargetType="local:SvgIcon" BasedOn="{StaticResource SvgIconStyle}">
+		<Setter Property="Width" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.045|20|30}"/>
+	</Style>
+	<Style x:Key="SmallSvgIconStyle" TargetType="local:SvgIcon" BasedOn="{StaticResource SvgIconStyle}">
+		<Setter Property="Width" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.022|10|16}"/>
+	</Style>
+
+	<!-- 아이콘이 커질 때 클릭 영역도 함께 확보 -->
+	<Style x:Key="HeaderIconButtonStyle" TargetType="Button" BasedOn="{StaticResource SimpleDarkBtnStyle}">
+		<Setter Property="Height" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.06|30|40}"/>
+		<Setter Property="Width" Value="{Binding Height, RelativeSource={RelativeSource Self}}"/>
+		<Setter Property="HorizontalContentAlignment" Value="Center"/>
+		<Setter Property="VerticalContentAlignment" Value="Center"/>
+	</Style>
+	<Style x:Key="SidebarMenuButtonStyle" TargetType="Button" BasedOn="{StaticResource SimpleDarkBtnStyle}">
+		<Setter Property="Height" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.08|40|56}"/>
+	</Style>
+	<Style x:Key="IconActionButtonStyle" TargetType="Button" BasedOn="{StaticResource SimpleDarkBtnStyle}">
+		<Setter Property="Height" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IconSizeConverter}, ConverterParameter=0.065|28|44}"/>
+		<Setter Property="Width" Value="{Binding Height, RelativeSource={RelativeSource Self}}"/>
+		<Setter Property="HorizontalContentAlignment" Value="Center"/>
+		<Setter Property="VerticalContentAlignment" Value="Center"/>
+	</Style>
 </ResourceDictionary>

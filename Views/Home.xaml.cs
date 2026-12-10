@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 using SmartFile.Controller;
@@ -14,44 +15,61 @@ namespace SmartFile.Views
 	/// <summary>파일을 모아 처리 요청을 준비하는 홈 화면</summary>
 	public partial class Home : UserControl
 	{
+		private readonly ConversionFormats formats = new ConversionFormats();
 		private const int MaxFileCount = 20;  // 최대 허용 파일 개수
 		private readonly Dictionary<string, FileItem> pendingFiles =
 			new Dictionary<string, FileItem>(StringComparer.OrdinalIgnoreCase);
 
 		internal event EventHandler<(IReadOnlyList<FileItem> files, OptionWindow.OptionResult result)> FileProcessRequest; // Home의 임시 파일 목록을 FileController로 전달하는 이벤트
+		internal event EventHandler FileListCleared; // 홈 목록 초기화를 MainWindow에 알림
 		internal Func<FileController.FileProcessState> FileStateGetter; // MainWindow에서 FileController의 상태를 가져오는 대리자
+		/// <summary>홈 화면 초기화 후 준비 목록의 표시 상태 갱신</summary>
 		public Home()
 		{
 			InitializeComponent();
 			updateView();
 		}
 
+		/// <summary>홈에서 준비한 파일들을 복사해 읽기 전용 목록으로 반환</summary>
+		internal IReadOnlyList<FileItem> GetFilesSnapshot() => pendingFiles.Values.Select(x => x.CreateSnapshot()).ToList().AsReadOnly();
+
+		/// <summary>지원 형식의 파일을 선택받아 공통 추가 메서드로 전달</summary>
 		private void FileBtn_Click(object sender, RoutedEventArgs e)
 		{
 			var dialog = new OpenFileDialog
 			{
 				Multiselect = true,
-				Filter = "모든 파일 (*.*)|*.*"
+				Filter = "지원하는 파일|" + string.Join(";", formats.InputExtensions.Select(x => "*." + x))
 			};
 
 			if (dialog.ShowDialog() == true)
-				AddFiles(dialog.FileNames);
+			{
+				string notice = AddFiles(dialog.FileNames);
+				if (notice != null) MessageBox.Show(notice);
+			}
 		}
 
 		/// <summary>
 		/// Home의 임시 파일 목록에 새 파일 추가
 		/// 이미 존재하는 파일이 추가된 경우에는 기존 파일 교체 처리
+		/// 제외/개수 제한 안내를 반환하고 호출한 화면 이벤트에서 한 번 표시
 		/// </summary>
-		internal void AddFiles(IEnumerable<string> paths)
+		internal string AddFiles(IEnumerable<string> paths)
 		{
-			if (paths == null) return;
+			if (paths == null) return null;
 
 			bool limitReached = false;
+			int unsupportedCount = 0;
 			foreach (string path in paths)
 			{
 				try
 				{
 					string fullPath = Path.GetFullPath(path);
+					if (!IsSupportedFile(fullPath))
+					{
+						unsupportedCount++;
+						continue;
+					}
 					if (!pendingFiles.ContainsKey(fullPath) && pendingFiles.Count >= MaxFileCount)
 					{ // 최대 허용 개수 초과면서 이미 존재하는 파일 갱신 하는 경우가 아니라면 최대 개수 초과 안내
 						limitReached = true;
@@ -69,8 +87,22 @@ namespace SmartFile.Views
 			}
 
 			updateView();
-			if (limitReached)
-				MessageBox.Show("파일은 최대 " + MaxFileCount + "개까지 추가할 수 있습니다.");
+			var notices = new List<string>();
+			if (unsupportedCount > 0) notices.Add("지원하지 않는 파일 " + unsupportedCount + "개를 제외했습니다.");
+			if (limitReached) notices.Add("파일은 최대 " + MaxFileCount + "개까지 추가할 수 있습니다.");
+			return notices.Count > 0 ? string.Join("\n", notices) : null;
+		}
+
+		/// <summary>확장자 검사는 대소문자를 구분하지 않으며 폴더는 파일 목록에 포함하지 않음</summary>
+		private bool IsSupportedFile(string path)
+		{
+			if (string.IsNullOrWhiteSpace(path) || Directory.Exists(path)) return false;
+			try
+			{
+				return formats.InputExtensions.Contains(Path.GetExtension(path).TrimStart('.'), StringComparer.OrdinalIgnoreCase);
+			}
+			catch (ArgumentException) { return false; }
+			catch (NotSupportedException) { return false; }
 		}
 
 		/// <summary>파일의 추가/삭제에 따른 시각적인 변화 반영하는 메소드</summary>
@@ -82,12 +114,19 @@ namespace SmartFile.Views
 			fileDropContainer.Visibility = hasFiles ? Visibility.Collapsed : Visibility.Visible;
 			fileListContainer.Visibility = hasFiles ? Visibility.Visible : Visibility.Collapsed;
 			fileListItemsControl.ItemsSource = items; // 아이템리스트에 바인딩
+			DetailsHost.SetFiles(items);
 			fSizeLabel.DataContext = items.Sum(item => item.FileSize); // 이걸 dataContext로 보내는 이유는 컨버터를 거쳐서 출력되기 때문 
 			fLimitLabel.Content = items.Count;
 			StartBtn.IsEnabled = hasFiles; StartBtn.Background = StartBtn.IsEnabled ? new SolidColorBrush(Colors.White) : new SolidColorBrush(Colors.Gray);
 			FileBtn_Alt.IsEnabled = items.Count < MaxFileCount; fPlusIcon.Foreground = FileBtn_Alt.IsEnabled ? new SolidColorBrush(Colors.White) : new SolidColorBrush(Colors.Gray);
-			ResetBtn.IsEnabled = hasFiles; ResetIcon.Foreground = ResetBtn.IsEnabled ? new SolidColorBrush(Colors.White) : new SolidColorBrush(Colors.Gray);
+			ResetBtn.IsEnabled = hasFiles && FileStateGetter?.Invoke() != FileController.FileProcessState.Processing; ResetIcon.Foreground = ResetBtn.IsEnabled ? new SolidColorBrush(Colors.White) : new SolidColorBrush(Colors.Gray);
 			fLimitGradient.EndPoint = new Point(100-(100 * items.Count / MaxFileCount),0); // 남은 공간 비율을 0~100으로 계산해서 그라데이션 브러쉬에 전달
+		}
+
+		/// <summary>클릭한 파일을 상세정보 패널에 표시</summary>
+		private void FileRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+		{
+			if (sender is FrameworkElement row && row.DataContext is FileItem file) DetailsHost.SelectFile(file);
 		}
 
 		/// <summary> 파일 리스트 내의 파일 개별 제거 </summary>
@@ -103,16 +142,22 @@ namespace SmartFile.Views
 
 
 		/// <summary> 파일 리스트 초기화 </summary>
-		private void ResetBtn_Click(object sender, RoutedEventArgs e)
+		private void ResetBtn_Click(object sender, RoutedEventArgs e) => ClearFiles();
+
+		/// <summary>홈에서 준비한 파일 목록과 표시 상태 초기화</summary>
+		internal void ClearFiles()
 		{
+			if (FileStateGetter?.Invoke() == FileController.FileProcessState.Processing) return;
 			pendingFiles.Clear();
 			updateView();
+			FileListCleared?.Invoke(this, EventArgs.Empty);
 		}
 
 		/// <summary> 파일을 드래그해서 영역 위에 올린 상태일 때 발생하는 이벤트 </summary>
 		private void fileDropContainer_DragOver(object sender, DragEventArgs e)
 		{
-			e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)
+			string[] paths = e.Data.GetDataPresent(DataFormats.FileDrop) ? e.Data.GetData(DataFormats.FileDrop) as string[] : null;
+			e.Effects = paths != null && paths.Any(IsSupportedFile)
 				&& (e.AllowedEffects & DragDropEffects.Copy) != 0
 				? DragDropEffects.Copy : DragDropEffects.None;
 			dragHighlight.Fill = e.Effects == DragDropEffects.Copy
@@ -134,8 +179,9 @@ namespace SmartFile.Views
 			string[] paths = e.Data.GetData(DataFormats.FileDrop) as string[];
 			if (paths == null) return;
 
-			e.Effects = DragDropEffects.Copy;
-			AddFiles(paths);
+			e.Effects = paths.Any(IsSupportedFile) ? DragDropEffects.Copy : DragDropEffects.None;
+			string notice = AddFiles(paths);
+			if (notice != null) MessageBox.Show(notice);
 		}
 
 		/// <summary> 드래그 나갈 때 발생 </summary>
@@ -150,14 +196,15 @@ namespace SmartFile.Views
 			dragHighlight.Fill = Brushes.Transparent;
 		}
 
+		/// <summary>작업 방식을 선택받고 현재 준비 목록의 스냅샷으로 처리 요청</summary>
 		private void StartBtn_Click(object sender, RoutedEventArgs e)
 		{
 			if (pendingFiles.Count == 0) return;
 
 			if(FileStateGetter.Invoke() == FileController.FileProcessState.Processing)
 			{
-				if (MessageBox.Show("현재 파일 처리 중입니다. 새로운 요청을 시작하면 기존 처리가 중단됩니다. 계속 진행하시겠습니까?", "파일 처리 중단 안내", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.No)
-					return;
+				MessageBox.Show("현재 파일 처리 중입니다. 완료 후 다시 시도해주세요.");
+				return;
 			}
 
 			OptionWindow optionWindow = new OptionWindow();

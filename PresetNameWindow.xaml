@@ -1,0 +1,16 @@
+﻿<Window x:Class="SmartFile.PresetNameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="프리셋 저장" Width="420" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#FF1E1E1E" Foreground="White">
+	<StackPanel Margin="22">
+		<TextBlock Text="현재 설정을 프리셋으로 저장" FontSize="18" FontWeight="Bold" Margin="0,0,0,12"/>
+		<TextBlock Text="이름" Margin="0,0,0,5"/>
+		<TextBox x:Name="NameBox" MaxLength="50" MinHeight="32" VerticalContentAlignment="Center"/>
+		<TextBlock x:Name="ErrorText" Foreground="#FFFFCC77" TextWrapping="Wrap" Margin="0,7,0,0"/>
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+			<Button Content="취소" IsCancel="True" MinWidth="65" Padding="10,5" Margin="0,0,8,0"/>
+			<Button Content="저장" IsDefault="True" MinWidth="65" Padding="10,5" Click="SaveBtn_Click"/>
+		</StackPanel>
+	</StackPanel>
+</Window>

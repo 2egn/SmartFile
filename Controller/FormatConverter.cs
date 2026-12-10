@@ -11,18 +11,20 @@ namespace SmartFile.Controller
 	/// </summary>
 	internal class FormatConverter : IValueConverter
 	{
+		/// <summary>파일 크기를 Humanizer로 포매팅. 크기 값이 아니면 그대로 반환</summary>
 		public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
 		{
 			if (value is long longValue)
 			{
-				return ((long)value).Bytes().Humanize("0.##"); // 비트 -> 바이트 변환 후 Humanizer 라이브러리로 포맷팅
+				return longValue.Bytes().Humanize("0.##"); // 비트 -> 바이트 변환 후 Humanizer 라이브러리로 포맷팅
 			}
 			return value;
 		}
 
+		/// <summary>표시 문자열을 원본 값으로 되돌리는 역변환은 사용하지 않음</summary>
 		public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
 		{
-			return Binding.DoNothing; // 필요없음
+			return Binding.DoNothing; // 필요없지만 인터페이스 구현을 진행해야해서 Binding.DoNothing을 반환처리
 		}
 	}
 }
